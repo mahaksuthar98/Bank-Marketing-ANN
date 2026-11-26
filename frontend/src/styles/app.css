@@ -1,0 +1,158 @@
+/* GLOBAL LAYOUT */
+
+#root {
+  min-height: 100vh;
+}
+
+.dashboard {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #f4f7fc;
+}
+
+.main-content {
+  flex: 1;
+  width: 92%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 38px 0 55px;
+}
+
+/* FOOTER */
+
+.footer {
+  flex-shrink: 0;
+  padding: 20px;
+  text-align: center;
+  background: #ffffff;
+  border-top: 1px solid #e9edf5;
+}
+
+.footer p {
+  color: #8995a9;
+  font-size: 11px;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 1000px) {
+  .metrics-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .model-info-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .prediction-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 750px) {
+  .navbar {
+    flex-wrap: wrap;
+    padding: 15px 4%;
+  }
+
+  .navbar-links {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+    gap: 25px;
+  }
+
+  .navbar-button {
+    padding: 10px 13px;
+  }
+
+  .charts-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .main-content {
+    padding-top: 25px;
+  }
+
+  .dashboard-heading h1 {
+    font-size: 23px;
+  }
+}
+
+@media (max-width: 500px) {
+  .metrics-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .metric-card {
+    padding: 14px;
+  }
+
+  .metric-card h2 {
+    font-size: 22px;
+  }
+
+  .metric-top > span {
+    font-size: 11px;
+  }
+
+  .dashboard-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .donut-layout {
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .chart-legend {
+    width: 100%;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .model-info-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .dashboard-card {
+    padding: 17px;
+  }
+}
+
+
+/* PREMIUM FINTECH DASHBOARD THEM */
+
+/* Main background */
+.dashboard {
+  background:
+    radial-gradient(ellipse at 5% 5%, rgba(72, 117, 245, 0.12), transparent 32%),
+    radial-gradient(ellipse at 95% 20%, rgba(137, 82, 226, 0.10), transparent 30%),
+    linear-gradient(135deg, #f0f4ff, #f8f7ff 55%, #eef3ff);
+}
+
+/* Footer */
+.footer {
+  background: linear-gradient(100deg, #101d42, #192b58 60%, #30246c);
+  border: none;
+}
+
+.footer p {
+  color: #c4cce5;
+}
+
+/* Smooth effects */
+.metric-card,
+.dashboard-card,
+.model-info-item,
+.predict-button,
+.navbar-button {
+  transition: all 0.25s ease;
+}
+
+/* Responsive */

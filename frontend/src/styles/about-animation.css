@@ -1,0 +1,107 @@
+/* CONTINUOUS AI / ANN ANIMATION */
+
+/* Outer circular orbit */
+.ann-orbit.orbit-one {
+  animation: ann-rotate 18s linear infinite;
+}
+
+/* Inner circular orbit */
+.ann-orbit.orbit-two {
+  animation: ann-rotate-reverse 12s linear infinite;
+}
+
+/* Glowing moving points on both orbits */
+.ann-orbit::before {
+  content: "";
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  top: -5px;
+  left: 50%;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow:
+    0 0 8px #ffffff,
+    0 0 18px #8da5ff;
+}
+
+.orbit-two::before {
+  width: 7px;
+  height: 7px;
+  top: 50%;
+  left: -4px;
+  background: #b9a4ff;
+  box-shadow: 0 0 14px #a88aff;
+}
+
+/* ANN center glow */
+.ann-core {
+  animation: ann-pulse 3s ease-in-out infinite;
+}
+
+/* Existing four nodes glow softly */
+.ann-node {
+  animation: ann-node-glow 2.5s ease-in-out infinite alternate;
+}
+
+.node-two {
+  animation-delay: 0.5s;
+}
+
+.node-three {
+  animation-delay: 1s;
+}
+
+.node-four {
+  animation-delay: 1.5s;
+}
+
+/* Animation keyframes */
+@keyframes ann-rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ann-rotate-reverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes ann-pulse {
+  0%, 100% {
+    box-shadow:
+      0 0 25px rgba(111, 126, 255, 0.35),
+      inset 0 1px 10px rgba(255, 255, 255, 0.3);
+  }
+  50% {
+    box-shadow:
+      0 0 45px rgba(151, 130, 255, 0.75),
+      inset 0 1px 15px rgba(255, 255, 255, 0.45);
+  }
+}
+
+@keyframes ann-node-glow {
+  from {
+    box-shadow: 0 0 7px rgba(166, 185, 255, 0.5);
+  }
+  to {
+    box-shadow: 0 0 20px rgba(166, 185, 255, 1);
+  }
+}
+
+/* Respect reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+  .ann-orbit,
+  .ann-core,
+  .ann-node {
+    animation: none;
+  }
+}

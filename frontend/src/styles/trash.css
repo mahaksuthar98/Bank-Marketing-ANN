@@ -1,0 +1,373 @@
+.trash-page {
+  width: 100%;
+  animation: trashFadeIn 0.45s ease;
+}
+
+@keyframes trashFadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.trash-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.trash-tag {
+  color: #4775e8;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.trash-heading h1 {
+  margin: 8px 0;
+  color: #17264b;
+  font-size: 30px;
+}
+
+.trash-heading p {
+  margin: 0;
+  color: #78869e;
+  font-size: 13px;
+}
+
+.trash-count {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 125px;
+  padding: 15px 20px;
+  border: 1px solid #e3e9f6;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 5px 18px rgba(30, 55, 110, 0.05);
+}
+
+.trash-count span {
+  color: #4775e8;
+  font-size: 25px;
+  font-weight: 800;
+}
+
+.trash-count small {
+  color: #78869e;
+  font-size: 11px;
+}
+
+.trash-card {
+  overflow: hidden;
+  border: 1px solid #e7ebf4;
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: 0 8px 25px rgba(30, 55, 110, 0.05);
+}
+
+.trash-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 22px 24px;
+  border-bottom: 1px solid #edf0f6;
+}
+
+.trash-toolbar h3 {
+  margin: 0 0 6px;
+  color: #1c2d54;
+  font-size: 16px;
+}
+
+.trash-toolbar p {
+  margin: 0;
+  color: #8995a9;
+  font-size: 11px;
+}
+
+.trash-search {
+  width: 290px;
+  max-width: 100%;
+  padding: 11px 14px;
+  border: 1px solid #dce4f2;
+  border-radius: 9px;
+  outline: none;
+  color: #263b70;
+  font-size: 12px;
+  transition: 0.25s ease;
+}
+
+.trash-search:focus {
+  border-color: #6489ed;
+  box-shadow: 0 0 0 3px rgba(100, 137, 237, 0.12);
+}
+
+.trash-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.trash-table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+}
+
+.trash-table th {
+  padding: 15px 16px;
+  background: #f7f9fd;
+  color: #71809a;
+  text-align: left;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.trash-table td {
+  padding: 16px;
+  border-bottom: 1px solid #edf0f6;
+  color: #53627c;
+  font-size: 12px;
+}
+
+.trash-table tbody tr {
+  transition: background 0.2s ease;
+}
+
+.trash-table tbody tr:hover {
+  background: #f8faff;
+}
+
+.trash-table td strong {
+  color: #263b70;
+}
+
+.trash-result {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.trash-result.result-yes {
+  background: #e7f8ef;
+  color: #16834b;
+}
+
+.trash-result.result-no {
+  background: #fff0ed;
+  color: #d45143;
+}
+
+.trash-actions {
+  display: flex;
+  gap: 7px;
+}
+
+
+/* ACTION BUTTONS - MATCH RECORDS PAGE */
+
+.trash-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    filter 0.25s ease;
+}
+
+.trash-actions button:hover:not(:disabled) {
+  transform: translateY(-3px);
+  filter: brightness(1.06);
+}
+
+.trash-actions button:active:not(:disabled) {
+  transform: translateY(-1px) scale(0.97);
+}
+
+/* Restore - Green Gradient */
+.trash-restore-btn {
+  background: linear-gradient(135deg, #20bd82, #078653);
+  box-shadow: 0 4px 10px rgba(17, 155, 99, 0.2);
+}
+
+.trash-restore-btn:hover:not(:disabled) {
+  box-shadow: 0 8px 18px rgba(17, 155, 99, 0.35);
+}
+
+/* Delete Forever - Red Gradient */
+.trash-delete-btn {
+  background: linear-gradient(135deg, #fa666c, #d92d3d);
+  box-shadow: 0 4px 10px rgba(217, 45, 61, 0.2);
+}
+
+.trash-delete-btn:hover:not(:disabled) {
+  box-shadow: 0 8px 18px rgba(217, 45, 61, 0.35);
+}
+
+/* Disabled State */
+.trash-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Pagination Buttons */
+.trash-pagination button {
+  padding: 8px 11px;
+  border: 1px solid #dce4f2;
+  border-radius: 7px;
+  background: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.trash-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.trash-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 18px 24px;
+  border-top: 1px solid #edf0f6;
+}
+
+.trash-pagination > span {
+  color: #78869e;
+  font-size: 11px;
+}
+
+.trash-pagination > div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.trash-pagination button {
+  color: #3155a5;
+  min-width: 34px;
+}
+
+.trash-pagination button:hover:not(:disabled),
+.trash-pagination button.active {
+  color: #fff;
+  border-color: transparent;
+  background: linear-gradient(110deg, #477bff, #8650e8);
+}
+
+.trash-pagination button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.trash-message,
+.trash-empty {
+  padding: 55px 20px;
+  text-align: center;
+  color: #8491a7;
+  font-size: 13px;
+}
+
+.trash-empty-icon {
+  margin-bottom: 12px;
+  color: #7791d4;
+  font-size: 36px;
+}
+
+.trash-empty h3 {
+  margin: 0 0 8px;
+  color: #263b70;
+  font-size: 17px;
+}
+
+.trash-empty p {
+  margin: 0;
+  font-size: 12px;
+}
+
+.trash-success,
+.trash-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding: 13px 16px;
+  border-radius: 9px;
+  font-size: 12px;
+}
+
+.trash-success {
+  color: #16834b;
+  background: #e9f8f0;
+}
+
+.trash-error {
+  color: #c64237;
+  background: #fff0ed;
+}
+
+.trash-success button,
+.trash-error button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (max-width: 750px) {
+  .trash-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .trash-search {
+    width: 100%;
+  }
+
+  .trash-pagination {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .trash-pagination > div {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 500px) {
+  .trash-heading {
+    align-items: flex-start;
+  }
+
+  .trash-count {
+    min-width: 90px;
+    padding: 12px;
+  }
+
+  .trash-heading h1 {
+    font-size: 25px;
+  }
+}
