@@ -1,20 +1,131 @@
-
 const API_BASE_URL = 'http://127.0.0.1:44683'
+
+const TOKEN_KEY = 'bankpredict_access_token'
+
+// Authentication token management
+export function saveAccessToken(token) {
+  sessionStorage.setItem(TOKEN_KEY, token)
+}
+
+export function clearAccessToken() {
+  sessionStorage.removeItem(TOKEN_KEY)
+}
+
+export function getAccessToken() {
+  return sessionStorage.getItem(TOKEN_KEY)
+}
+
+// Common authenticated API request
+async function authorizedFetch(url, options = {}) {
+  const token = getAccessToken()
+
+  return fetch(url, {
+    ...options,
+    headers: {
+      ...options.headers,
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+  })
+}
+
+// Common response handling
+async function handleResponse(response, fallbackMessage) {
+  const data = await response.json().catch(() => ({}))
+
+  if (!response.ok) {
+    throw new Error(
+      typeof data.detail === 'string'
+        ? data.detail
+        : fallbackMessage
+    )
+  }
+
+  return data
+}
+
+// Register new user
+export async function registerUser(userData) {
+  const response = await fetch(`${API_BASE_URL}/auth/register`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(userData),
+  })
+
+  return handleResponse(response, 'Registration failed.')
+}
+
+
+// Request password reset email
+export async function requestPasswordReset(email) {
+  const response = await fetch(`${API_BASE_URL}/auth/forgot-password`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ email }),
+  })
+
+  return handleResponse(response, 'Unable to request password reset.')
+}
+
+// Reset password using email token
+export async function resetPassword(token, newPassword) {
+  const response = await fetch(`${API_BASE_URL}/auth/reset-password`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      token,
+      new_password: newPassword,
+    }),
+  })
+
+  return handleResponse(response, 'Unable to reset password.')
+}
+
+
+// Login user
+export async function loginUser(email, password) {
+  const response = await fetch(`${API_BASE_URL}/auth/login`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ email, password }),
+  })
+
+  const data = await handleResponse(response, 'Login failed.')
+
+  saveAccessToken(data.access_token)
+
+  return data
+}
+
+// Get logged-in user
+export async function getCurrentUser() {
+  const response = await authorizedFetch(`${API_BASE_URL}/auth/me`)
+
+  return handleResponse(response, 'Unable to verify user.')
+}
+
+// Logout user
+export function logoutUser() {
+  clearAccessToken()
+}
 
 // Check backend connection
 export async function checkHealth() {
   const response = await fetch(`${API_BASE_URL}/health`)
 
-  if (!response.ok) {
-    throw new Error('Backend connection failed')
-  }
-
-  return await response.json()
+  return handleResponse(response, 'Backend connection failed.')
 }
 
 // Send customer data for prediction
 export async function predictCustomer(customerData) {
-  const response = await fetch(`${API_BASE_URL}/predict`, {
+  const response = await authorizedFetch(`${API_BASE_URL}/predict`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -22,44 +133,26 @@ export async function predictCustomer(customerData) {
     body: JSON.stringify(customerData),
   })
 
-  const data = await response.json()
-
-  if (!response.ok) {
-    throw new Error(
-      typeof data.detail === 'string'
-        ? data.detail
-        : 'Prediction failed. Please check customer details.'
-    )
-  }
-
-  return data
+  return handleResponse(response, 'Prediction failed.')
 }
 
 // Fetch dashboard analytics
 export async function getAnalytics() {
-  const response = await fetch(`${API_BASE_URL}/analytics`)
+  const response = await authorizedFetch(`${API_BASE_URL}/analytics`)
 
-  if (!response.ok) {
-    throw new Error('Unable to load dashboard analytics')
-  }
-
-  return await response.json()
+  return handleResponse(response, 'Unable to load dashboard analytics.')
 }
 
 // Fetch all prediction records
 export async function getRecords() {
-  const response = await fetch(`${API_BASE_URL}/records`)
+  const response = await authorizedFetch(`${API_BASE_URL}/records`)
 
-  if (!response.ok) {
-    throw new Error('Unable to load prediction records')
-  }
-
-  return await response.json()
+  return handleResponse(response, 'Unable to load prediction records.')
 }
 
 // Update existing prediction record
 export async function updateRecord(recordId, customerData) {
-  const response = await fetch(
+  const response = await authorizedFetch(
     `${API_BASE_URL}/records/${recordId}`,
     {
       method: 'PUT',
@@ -70,98 +163,48 @@ export async function updateRecord(recordId, customerData) {
     }
   )
 
-  const data = await response.json()
-
-  if (!response.ok) {
-    throw new Error(
-      typeof data.detail === 'string'
-        ? data.detail
-        : 'Unable to update prediction record'
-    )
-  }
-
-  return data
+  return handleResponse(response, 'Unable to update prediction record.')
 }
 
 // Delete selected prediction record
 export async function deleteRecord(recordId) {
-  const response = await fetch(
+  const response = await authorizedFetch(
     `${API_BASE_URL}/records/${recordId}`,
     {
       method: 'DELETE',
     }
   )
 
-  const data = await response.json()
-
-  if (!response.ok) {
-    throw new Error(
-      typeof data.detail === 'string'
-        ? data.detail
-        : 'Unable to delete prediction record'
-    )
-  }
-
-  return data
+  return handleResponse(response, 'Unable to delete prediction record.')
 }
-
 
 // Fetch deleted records from Trash
 export async function getTrashRecords() {
-  const response = await fetch(`${API_BASE_URL}/trash`)
-  const data = await response.json()
+  const response = await authorizedFetch(`${API_BASE_URL}/trash`)
 
-  if (!response.ok) {
-    throw new Error(
-      typeof data.detail === 'string'
-        ? data.detail
-        : 'Unable to load trash records'
-    )
-  }
-
-  return data
+  return handleResponse(response, 'Unable to load trash records.')
 }
 
 // Restore record from Trash
 export async function restoreRecord(recordId) {
-  const response = await fetch(
+  const response = await authorizedFetch(
     `${API_BASE_URL}/trash/${recordId}/restore`,
     {
       method: 'POST',
     }
   )
 
-  const data = await response.json()
-
-  if (!response.ok) {
-    throw new Error(
-      typeof data.detail === 'string'
-        ? data.detail
-        : 'Unable to restore record'
-    )
-  }
-
-  return data
+  return handleResponse(response, 'Unable to restore record.')
 }
 
 // Permanently delete record from Trash
 export async function permanentlyDeleteRecord(recordId) {
-  const response = await fetch(
+  const response = await authorizedFetch(
     `${API_BASE_URL}/trash/${recordId}`,
     {
       method: 'DELETE',
     }
   )
 
-  const data = await response.json()
-
-  if (!response.ok) {
-    throw new Error(
-      typeof data.detail === 'string'
-        ? data.detail
-        : 'Unable to permanently delete record'
-    )
-  }
-
-  return data
+  return handleResponse(response, 'Unable to permanently delete record.')
 }

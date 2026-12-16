@@ -1,7 +1,4 @@
-cd ~/Mahak/Bank-Marketing-ANN
-
-cat > README.md <<'EOF'
-# BankPredict – Bank Marketing Subscription Prediction
+# BankPredict - Bank Marketing Subscription Prediction
 
 BankPredict is a full-stack web application that uses an Artificial Neural Network (ANN) to predict whether a bank customer is likely to subscribe to a term deposit.
 
@@ -14,6 +11,7 @@ BankPredict is a full-stack web application that uses an Artificial Neural Netwo
 - Move records to Trash
 - Restore deleted records
 - Permanently delete records
+- User authentication and password reset
 - PostgreSQL database integration
 
 ## Tech Stack
@@ -23,6 +21,18 @@ BankPredict is a full-stack web application that uses an Artificial Neural Netwo
 **Frontend:** React, JavaScript, Vite, CSS
 
 **Machine Learning:** ANN, NumPy, Pandas, Scikit-learn, Matplotlib, Seaborn
+
+## Model Training and Prediction Workflow
+
+1. Load and explore the bank marketing dataset.
+2. Perform data cleaning and preprocessing.
+3. Split the dataset into training and testing sets.
+4. Train an Artificial Neural Network (ANN) using TensorFlow/Keras.
+5. Evaluate the model using Accuracy, Precision, Recall, F1-Score, ROC-AUC and Confusion Matrix.
+6. Save the trained ANN model as `ann_model.keras`.
+7. Save the fitted preprocessing pipeline as `preprocessor.joblib`.
+8. Load the saved model and preprocessor in FastAPI for real-time customer predictions.
+9. Store prediction records in PostgreSQL.
 
 ## Project Structure
 
@@ -35,11 +45,12 @@ Bank-Marketing-ANN/
 │   │   ├── ann_model.keras
 │   │   └── preprocessor.joblib
 │   ├── bank_marketing_ann.ipynb
+│   ├── auth.py
 │   ├── database.py
 │   ├── db_models.py
 │   ├── main.py
-│   ├── migrate_json_to_db.py
-│   └── requirements.txt
+│   ├── requirements.txt
+│   └── setup_admin.py
 ├── frontend/
 │   ├── public/
 │   ├── src/
@@ -48,8 +59,8 @@ Bank-Marketing-ANN/
 ├── .env.example
 ├── .gitignore
 └── README.md
-
 ```
+
 ## Requirements
 
 - Python 3.12
@@ -61,19 +72,19 @@ Bank-Marketing-ANN/
 
 Open the backend folder:
 
-```bash
+```cmd
 cd backend
 ```
 
-Activate the existing virtual environment:
+Activate the existing virtual environment on Windows:
 
-```bash
-source .venv/bin/activate
+```cmd
+venv\Scripts\activate
 ```
 
 Install dependencies if setting up on a new system:
 
-```bash
+```cmd
 pip install -r requirements.txt
 ```
 
@@ -97,7 +108,7 @@ Never upload your actual `.env` file or database password to GitHub.
 
 Run from the backend folder:
 
-```bash
+```cmd
 uvicorn main:app --host 127.0.0.1 --port 44683
 ```
 
@@ -109,19 +120,19 @@ API documentation: http://127.0.0.1:44683/docs
 
 Open another terminal:
 
-```bash
+```cmd
 cd frontend
 ```
 
 Install dependencies if needed:
 
-```bash
+```cmd
 npm install
 ```
 
 Start the frontend:
 
-```bash
+```cmd
 npm run dev
 ```
 
@@ -145,7 +156,7 @@ Open the local URL displayed in the terminal.
 
 From the backend folder, activate the virtual environment and run:
 
-```bash
+```cmd
 jupyter notebook bank_marketing_ann.ipynb
 ```
 
@@ -154,6 +165,6 @@ The notebook uses the dataset stored in `backend/data/bank.csv`.
 ## Important Notes
 
 - Keep your `.env` file private.
-- Local prediction records are excluded from Git.
+- Prediction records are stored in PostgreSQL.
 - The trained model and preprocessor are stored in `backend/models/`.
 - The frontend API URL is configured in `frontend/src/services/api.js`.

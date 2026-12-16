@@ -1,4 +1,3 @@
-
 function About() {
   const technologies = [
     {

@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react'
 import { getAnalytics } from '../services/api'
 
@@ -25,11 +24,15 @@ function Dashboard() {
   const total = analytics?.total_predictions || 0
   const subscribed = analytics?.subscribed || 0
   const notSubscribed = analytics?.not_subscribed || 0
-  const subscriptionRate = analytics?.subscription_rate || 0
+
+  const subscriptionRate = Number(analytics?.subscription_rate || 0)
 
   const nonSubscriptionRate = total > 0
-    ? (100 - subscriptionRate).toFixed(1)
-    : '0.0'
+    ? 100 - subscriptionRate
+    : 0
+
+  const subscribedPercentage = `${subscriptionRate.toFixed(1)}%`
+  const notSubscribedPercentage = `${nonSubscriptionRate.toFixed(1)}%`
 
   const subscribedWidth = total > 0
     ? (subscribed / total) * 100
@@ -42,11 +45,10 @@ function Dashboard() {
   const formatNumber = (number) =>
     new Intl.NumberFormat('en-IN').format(number)
 
- 
-
   return (
     <div className="analytics-dashboard">
 
+      {/* Dashboard Header */}
       <div className="dashboard-heading">
         <div>
           <span className="section-tag">BANK MARKETING ANALYTICS</span>
@@ -109,7 +111,7 @@ function Dashboard() {
                 <span>Subscription Rate</span>
                 <div className="metric-icon orange">%</div>
               </div>
-              <h2>{subscriptionRate}%</h2>
+              <h2>{subscribedPercentage}</h2>
               <p>Predicted Yes percentage</p>
             </div>
 
@@ -118,7 +120,9 @@ function Dashboard() {
           {/* Charts */}
           <section className="charts-grid">
 
+            {/* Subscription Distribution */}
             <div className="dashboard-card distribution-card">
+
               <div className="card-heading">
                 <div>
                   <h3>Subscription Distribution</h3>
@@ -128,6 +132,7 @@ function Dashboard() {
               </div>
 
               <div className="donut-layout">
+
                 <div
                   className="donut-chart"
                   style={{
@@ -140,7 +145,7 @@ function Dashboard() {
                   }}
                 >
                   <div className="donut-inner">
-                    <strong>{subscriptionRate}%</strong>
+                    <strong>{subscribedPercentage}</strong>
                     <span>Subscribed</span>
                   </div>
                 </div>
@@ -149,19 +154,21 @@ function Dashboard() {
 
                   <div className="legend-item">
                     <span className="legend-dot subscribed-dot"></span>
+
                     <div>
                       <strong>Subscribed</strong>
                       <p>{formatNumber(subscribed)} predictions</p>
-                      <small>{subscriptionRate}%</small>
+                      <small>{subscribedPercentage}</small>
                     </div>
                   </div>
 
                   <div className="legend-item">
                     <span className="legend-dot not-subscribed-dot"></span>
+
                     <div>
                       <strong>Not Subscribed</strong>
                       <p>{formatNumber(notSubscribed)} predictions</p>
-                      <small>{nonSubscriptionRate}%</small>
+                      <small>{notSubscribedPercentage}</small>
                     </div>
                   </div>
 
@@ -169,7 +176,9 @@ function Dashboard() {
               </div>
             </div>
 
+            {/* Prediction Comparison */}
             <div className="dashboard-card comparison-card">
+
               <div className="card-heading">
                 <div>
                   <h3>Prediction Comparison</h3>
@@ -184,6 +193,7 @@ function Dashboard() {
                     <span>Not Subscribed</span>
                     <strong>{formatNumber(notSubscribed)}</strong>
                   </div>
+
                   <div className="bar-track">
                     <div
                       className="bar-fill not-subscribed-bar"
@@ -197,6 +207,7 @@ function Dashboard() {
                     <span>Subscribed</span>
                     <strong>{formatNumber(subscribed)}</strong>
                   </div>
+
                   <div className="bar-track">
                     <div
                       className="bar-fill subscribed-bar"
@@ -221,10 +232,10 @@ function Dashboard() {
                           : 'More customers are predicted not to subscribe.'}
                 </p>
               </div>
+
             </div>
 
           </section>
-          
         </>
       )}
 

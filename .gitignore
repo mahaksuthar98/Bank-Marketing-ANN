@@ -25,3 +25,4 @@ backend/data/predictions*.json
 .DS_Store
 .vscode/
 .idea/
+backup/

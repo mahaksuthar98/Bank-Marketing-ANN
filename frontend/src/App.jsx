@@ -5,6 +5,16 @@ import Prediction from './pages/Prediction'
 import Records from './pages/Records'
 import Trash from './pages/Trash'
 import About from './pages/About'
+import Login from './pages/Login'
+import Register from './pages/Register'
+import ForgotPassword from './pages/ForgotPassword'
+import ResetPassword from './pages/ResetPassword'
+
+import {
+  getAccessToken,
+  getCurrentUser,
+  logoutUser,
+} from './services/api'
 
 import './styles/app.css'
 import './styles/navbar.css'
@@ -14,11 +24,22 @@ import './styles/about.css'
 import './styles/about-animation.css'
 import './styles/records.css'
 import './styles/trash.css'
+import './styles/auth.css'
 
 function getCurrentPage() {
-  const page = window.location.hash.replace('#', '')
+  const page = window.location.hash.replace('#', '').split('?')[0]
 
-  if (['dashboard', 'prediction', 'records', 'trash', 'about'].includes(page)) {
+  if ([
+    'dashboard',
+    'prediction',
+    'records',
+    'trash',
+    'about',
+    'login',
+    'register',
+    'forgot-password',
+    'reset-password',
+  ].includes(page)) {
     return page
   }
 
@@ -27,6 +48,29 @@ function getCurrentPage() {
 
 function App() {
   const [currentPage, setCurrentPage] = useState(getCurrentPage)
+  const [user, setUser] = useState(null)
+  const [checkingAuth, setCheckingAuth] = useState(true)
+
+  useEffect(() => {
+    async function verifySession() {
+      if (!getAccessToken()) {
+        setCheckingAuth(false)
+        return
+      }
+
+      try {
+        const currentUser = await getCurrentUser()
+        setUser(currentUser)
+      } catch {
+        logoutUser()
+        setUser(null)
+      } finally {
+        setCheckingAuth(false)
+      }
+    }
+
+    verifySession()
+  }, [])
 
   useEffect(() => {
     function handlePageChange() {
@@ -44,6 +88,17 @@ function App() {
     window.location.hash = page
   }
 
+  function handleLogin(loggedInUser) {
+    setUser(loggedInUser)
+    navigateTo('dashboard')
+  }
+
+  function handleLogout() {
+    logoutUser()
+    setUser(null)
+    navigateTo('login')
+  }
+
   function renderPage() {
     if (currentPage === 'prediction') return <Prediction />
     if (currentPage === 'records') return <Records />
@@ -53,11 +108,46 @@ function App() {
     return <Dashboard />
   }
 
+  if (checkingAuth) {
+    return (
+      <div className="auth-page">
+        <p>Checking your session...</p>
+      </div>
+    )
+  }
+
+  if (!user) {
+    let authPage
+
+    if (currentPage === 'register') {
+      authPage = <Register onNavigate={navigateTo} />
+    } else if (currentPage === 'forgot-password') {
+      authPage = <ForgotPassword onNavigate={navigateTo} />
+    } else if (currentPage === 'reset-password') {
+      authPage = <ResetPassword onNavigate={navigateTo} />
+    } else {
+      authPage = (
+        <Login
+          onLogin={handleLogin}
+          onNavigate={navigateTo}
+        />
+      )
+    }
+
+    return (
+      <div className="dashboard">
+        {authPage}
+      </div>
+    )
+  }
+
   return (
     <div className="dashboard">
       <Navbar
         currentPage={currentPage}
         onNavigate={navigateTo}
+        user={user}
+        onLogout={handleLogout}
       />
 
       <main className="main-content">

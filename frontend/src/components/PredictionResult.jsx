@@ -1,4 +1,3 @@
-
 function PredictionResult({ result }) {
   if (!result) {
     return (

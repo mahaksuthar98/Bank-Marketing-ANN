@@ -1,3 +1,4 @@
+import { useState } from 'react'
 
 function NavIcon({ type }) {
   const common = {
@@ -34,38 +35,49 @@ function NavIcon({ type }) {
   if (type === 'trash') {
     return (
       <svg {...common}>
-        <path d="M3 6h18" />
-        <path d="M8 6V4h8v2" />
-        <path d="M19 6l-1 14H6L5 6" />
+        <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" />
         <path d="M10 11v5M14 11v5" />
       </svg>
     )
   }
 
-  if (type === 'prediction') {
+  if (type === 'about') {
     return (
       <svg {...common}>
-        <path d="M12 3a7 7 0 0 0-4 12.7V19h8v-3.3A7 7 0 0 0 12 3Z" />
-        <path d="M9 22h6M9 16h6M12 3V1M4.9 5.9 3.5 4.5M19.1 5.9l1.4-1.4M5 12H3M21 12h-2" />
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 11v5M12 7h.01" />
       </svg>
     )
   }
 
   return (
     <svg {...common}>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 11v5M12 7h.01" />
+      <path d="M12 3a7 7 0 0 0-4 12.7V19h8v-3.3A7 7 0 0 0 12 3Z" />
+      <path d="M9 22h6M9 16h6M12 3V1" />
     </svg>
   )
 }
 
-function Navbar({ currentPage, onNavigate }) {
+function Navbar({ currentPage, onNavigate, onLogout }) {
+  const [menuOpen, setMenuOpen] = useState(false)
+
+  const navigate = (page) => {
+    onNavigate(page)
+    setMenuOpen(false)
+  }
+
+  const handleLogout = () => {
+    setMenuOpen(false)
+    onLogout()
+  }
+
   return (
-    <nav className="navbar">
+    <nav className={`navbar ${menuOpen ? 'navbar-menu-open' : ''}`}>
+
       <button
         type="button"
         className="navbar-brand"
-        onClick={() => onNavigate('dashboard')}
+        onClick={() => navigate('dashboard')}
       >
         <span className="brand-logo">B</span>
         <span className="brand-name">
@@ -74,51 +86,63 @@ function Navbar({ currentPage, onNavigate }) {
         <span className="brand-ai-badge">AI · ANN</span>
       </button>
 
+      <button
+        type="button"
+        className="navbar-menu-toggle"
+        onClick={() => setMenuOpen(!menuOpen)}
+        aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+        aria-expanded={menuOpen}
+      >
+        {menuOpen ? (
+          <svg viewBox="0 0 24 24" width="25" height="25" fill="none"
+            stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        ) : (
+          <svg viewBox="0 0 24 24" width="25" height="25" fill="none"
+            stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            <path d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        )}
+      </button>
+
       <div className="navbar-links">
+        {[
+          { page: 'dashboard', label: 'Dashboard' },
+          { page: 'records', label: 'Records' },
+          { page: 'trash', label: 'Trash' },
+          { page: 'about', label: 'About' },
+        ].map((item) => (
+          <button
+            key={item.page}
+            type="button"
+            className={`nav-link ${currentPage === item.page ? 'active' : ''}`}
+            onClick={() => navigate(item.page)}
+          >
+            <NavIcon type={item.page} />
+            <span>{item.label}</span>
+          </button>
+        ))}
+      </div>
+
+      <div className="navbar-actions">
         <button
           type="button"
-          className={`nav-link ${currentPage === 'dashboard' ? 'active' : ''}`}
-          onClick={() => onNavigate('dashboard')}
+          className={`navbar-button ${currentPage === 'prediction' ? 'active' : ''}`}
+          onClick={() => navigate('prediction')}
         >
-          <NavIcon type="dashboard" />
-          <span>Dashboard</span>
+          New Prediction <span>→</span>
         </button>
 
         <button
           type="button"
-          className={`nav-link ${currentPage === 'records' ? 'active' : ''}`}
-          onClick={() => onNavigate('records')}
+          className="navbar-logout"
+          onClick={handleLogout}
         >
-          <NavIcon type="records" />
-          <span>Records</span>
-        </button>
-
-        <button
-          type="button"
-          className={`nav-link ${currentPage === 'trash' ? 'active' : ''}`}
-          onClick={() => onNavigate('trash')}
-        >
-          <NavIcon type="trash" />
-          <span>Trash</span>
-        </button>
-
-        <button
-          type="button"
-          className={`nav-link ${currentPage === 'about' ? 'active' : ''}`}
-          onClick={() => onNavigate('about')}
-        >
-          <NavIcon type="about" />
-          <span>About</span>
+          Logout
         </button>
       </div>
 
-      <button
-        type="button"
-        className="navbar-button"
-        onClick={() => onNavigate('prediction')}
-      >
-        New Prediction <span>→</span>
-      </button>
     </nav>
   )
 }
