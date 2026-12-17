@@ -21,7 +21,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from database import SessionLocal
+from database import Base, SessionLocal, engine
 from db_models import LoginOTP, PasswordResetToken, PredictionRecord, User
 from auth import (
     hash_password,
@@ -32,9 +32,7 @@ from auth import (
 )
 
 
-# =========================================================
-# 1. PROJECT PATHS
-# =========================================================
+# 1. PROJECT PATHS---------------------------
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -42,9 +40,7 @@ MODEL_PATH = BASE_DIR / "models" / "ann_model.keras"
 PREPROCESSOR_PATH = BASE_DIR / "models" / "preprocessor.joblib"
 
 
-# =========================================================
-# 2. LOAD TRAINED ANN MODEL AND PREPROCESSOR
-# =========================================================
+# 2. LOAD TRAINED ANN MODEL AND PREPROCESSOR------------------
 
 if not MODEL_PATH.exists():
     raise FileNotFoundError(f"Model file not found: {MODEL_PATH}")
@@ -61,9 +57,7 @@ print("ANN model loaded successfully!")
 print("Preprocessor loaded successfully!")
 
 
-# =========================================================
-# 3. CREATE FASTAPI APPLICATION
-# =========================================================
+# 3. CREATE FASTAPI APPLICATION-------------------------
 
 app = FastAPI(
     title="Bank Marketing ANN API",
@@ -74,10 +68,14 @@ app = FastAPI(
     version="1.0.0"
 )
 
+@app.on_event("startup")
+def create_database_tables():
 
-# =========================================================
-# 4. ENABLE CORS
-# =========================================================
+    Base.metadata.create_all(bind=engine)
+
+    print("Database tables created successfully!")
+
+# 4. ENABLE CORS---------------------------
 
 app.add_middleware(
     CORSMiddleware,
@@ -94,9 +92,7 @@ app.add_middleware(
 )
 
 
-# =========================================================
-# 5. REQUEST DATA VALIDATION
-# =========================================================
+# 5. REQUEST DATA VALIDATION--------------------------
 
 class CustomerData(BaseModel):
     age: int = Field(ge=18, le=100)
@@ -139,9 +135,7 @@ class VerifyOTPData(BaseModel):
 class ResendOTPData(BaseModel):
     email: str = Field(min_length=5, max_length=255)
 
-# =========================================================
-# 6. HELPER FUNCTIONS
-# =========================================================
+# 6. HELPER FUNCTIONS---------------------
 
 def serialize_record(record):
 
@@ -319,9 +313,7 @@ def create_and_send_login_otp(user: User, db: Session):
             detail="Unable to send OTP email. Please try again later."
         )
 
-# =========================================================
-# 7. HOME API
-# =========================================================
+# 7. HOME API--------------------------
 
 @app.get("/")
 def home():
@@ -333,9 +325,7 @@ def home():
     }
 
 
-# =========================================================
-# 8. HEALTH CHECK API
-# =========================================================
+# 8. HEALTH CHECK API-------------------------
 
 @app.get("/health")
 def health_check():
@@ -347,9 +337,7 @@ def health_check():
     }
 
 
-# =========================================================
-# 9. AUTHENTICATION APIs
-# =========================================================
+# 9. AUTHENTICATION APIs-------------------------
 
 # 9.1 REGISTER USER
 
@@ -702,9 +690,7 @@ def reset_password(
     }
 
 
-# =========================================================
-# 10. ANN CUSTOMER PREDICTION API
-# =========================================================
+# 10. ANN CUSTOMER PREDICTION API--------------------
 
 @app.post("/predict")
 def predict_subscription(
@@ -757,9 +743,7 @@ def predict_subscription(
         )
 
 
-# =========================================================
-# 11. PREDICTION RECORD APIs
-# =========================================================
+# 11. PREDICTION RECORD APIs---------------------
 
 # 11.1 GET ACTIVE RECORDS
 
@@ -902,9 +886,7 @@ def delete_record(
         )
 
 
-# =========================================================
-# 12. TRASH APIs
-# =========================================================
+# 12. TRASH APIs------------------
 
 # 12.1 GET TRASH RECORDS
 
@@ -1038,9 +1020,7 @@ def permanently_delete_record(
         )
 
 
-# =========================================================
-# 13. DASHBOARD ANALYTICS API
-# =========================================================
+# 13. DASHBOARD ANALYTICS API-----------------
 
 @app.get("/analytics")
 def get_analytics(
