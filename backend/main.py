@@ -7,7 +7,9 @@ import hashlib
 import logging
 import os
 import secrets
-import smtplib
+import json
+import urllib.request
+import urllib.error
 
 import joblib
 import pandas as pd
@@ -177,23 +179,41 @@ def generate_prediction(customer_data):
     }
 
 
+def send_email_via_api(email: str, subject: str, body: str):
+    api_url = os.getenv("EMAIL_API_URL")
+    api_secret = os.getenv("EMAIL_API_SECRET")
+
+    if not api_url or not api_secret:
+        raise RuntimeError("Email API configuration is missing.")
+
+    payload = {
+        "secret": api_secret,
+        "to": email,
+        "subject": subject,
+        "body": body
+    }
+
+    request = urllib.request.Request(
+        api_url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST"
+    )
+
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            result = json.loads(response.read().decode("utf-8"))
+
+        if not result.get("success"):
+            raise RuntimeError("Email service rejected the request.")
+
+    except (urllib.error.URLError, TimeoutError) as error:
+        logging.exception("Email API request failed.")
+        raise RuntimeError("Unable to send email.") from error
+
+
 def send_password_reset_email(email: str, reset_link: str):
-
-    smtp_email = os.getenv("SMTP_EMAIL")
-    smtp_password = os.getenv("SMTP_APP_PASSWORD")
-    smtp_host = os.getenv("SMTP_HOST", "smtp.gmail.com")
-    smtp_port = int(os.getenv("SMTP_PORT", "587"))
-
-    if not smtp_email or not smtp_password:
-        raise RuntimeError("SMTP email configuration is missing.")
-
-    message = EmailMessage()
-    message["Subject"] = "BankPredict - Password Reset"
-    message["From"] = smtp_email
-    message["To"] = email
-
-    message.set_content(
-        f"""Hello,
+    body = f"""Hello,
 
 We received a request to reset your BankPredict account password.
 
@@ -208,30 +228,16 @@ If you did not request this reset, please ignore this email.
 Regards,
 BankPredict Team
 """
+
+    send_email_via_api(
+        email,
+        "BankPredict - Password Reset",
+        body
     )
 
-    with smtplib.SMTP(smtp_host, smtp_port) as server:
-        server.starttls()
-        server.login(smtp_email, smtp_password)
-        server.send_message(message)
 
 def send_login_otp_email(email: str, otp: str):
-
-    smtp_email = os.getenv("SMTP_EMAIL")
-    smtp_password = os.getenv("SMTP_APP_PASSWORD")
-    smtp_host = os.getenv("SMTP_HOST", "smtp.gmail.com")
-    smtp_port = int(os.getenv("SMTP_PORT", "587"))
-
-    if not smtp_email or not smtp_password:
-        raise RuntimeError("SMTP email configuration is missing.")
-
-    message = EmailMessage()
-    message["Subject"] = "BankPredict - Login Verification Code"
-    message["From"] = smtp_email
-    message["To"] = email
-
-    message.set_content(
-        f"""Hello,
+    body = f"""Hello,
 
 Your BankPredict login verification code is:
 
@@ -244,12 +250,13 @@ If you did not attempt to log in, please ignore this email.
 Regards,
 BankPredict Team
 """
+
+    send_email_via_api(
+        email,
+        "BankPredict - Login Verification Code",
+        body
     )
 
-    with smtplib.SMTP(smtp_host, smtp_port) as server:
-        server.starttls()
-        server.login(smtp_email, smtp_password)
-        server.send_message(message)
 
 
 def create_and_send_login_otp(user: User, db: Session):
