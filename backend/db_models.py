@@ -2,14 +2,9 @@
 from uuid import uuid4
 
 from sqlalchemy import (
-    Column,
-    String,
-    Float,
-    DateTime,
-    Boolean,
-    JSON,
-    ForeignKey,
+    Column, String, Float, DateTime, Boolean, JSON, ForeignKey, Integer
 )
+
 from sqlalchemy.orm import relationship
 
 from database import Base
@@ -82,3 +77,19 @@ class PasswordResetToken(Base):
 
     used_at = Column(DateTime(timezone=True), nullable=True)
 
+
+class LoginOTP(Base):
+    __tablename__ = "login_otps"
+
+    id = Column(String, primary_key=True, default=lambda: str(uuid4()))
+    user_id = Column(
+        String,
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True
+    )
+    otp_hash = Column(String(64), nullable=False)
+    attempts = Column(Integer, nullable=False, default=0)
+    expires_at = Column(DateTime(timezone=True), nullable=False)
+    created_at = Column(DateTime(timezone=True), nullable=False)
+    used_at = Column(DateTime(timezone=True), nullable=True)

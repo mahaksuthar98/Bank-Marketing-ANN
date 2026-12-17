@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react'
 import Navbar from './components/Navbar'
 import Dashboard from './pages/Dashboard'
@@ -9,6 +10,7 @@ import Login from './pages/Login'
 import Register from './pages/Register'
 import ForgotPassword from './pages/ForgotPassword'
 import ResetPassword from './pages/ResetPassword'
+import VerifyOTP from './pages/VerifyOTP'
 
 import {
   getAccessToken,
@@ -39,6 +41,7 @@ function getCurrentPage() {
     'register',
     'forgot-password',
     'reset-password',
+    'verify-otp',
   ].includes(page)) {
     return page
   }
@@ -50,6 +53,7 @@ function App() {
   const [currentPage, setCurrentPage] = useState(getCurrentPage)
   const [user, setUser] = useState(null)
   const [checkingAuth, setCheckingAuth] = useState(true)
+  const [otpEmail, setOtpEmail] = useState('')
 
   useEffect(() => {
     async function verifySession() {
@@ -88,7 +92,13 @@ function App() {
     window.location.hash = page
   }
 
+  function handleOtpSent(email) {
+    setOtpEmail(email)
+    navigateTo('verify-otp')
+  }
+
   function handleLogin(loggedInUser) {
+    setOtpEmail('')
     setUser(loggedInUser)
     navigateTo('dashboard')
   }
@@ -96,6 +106,7 @@ function App() {
   function handleLogout() {
     logoutUser()
     setUser(null)
+    setOtpEmail('')
     navigateTo('login')
   }
 
@@ -125,10 +136,18 @@ function App() {
       authPage = <ForgotPassword onNavigate={navigateTo} />
     } else if (currentPage === 'reset-password') {
       authPage = <ResetPassword onNavigate={navigateTo} />
+    } else if (currentPage === 'verify-otp' && otpEmail) {
+      authPage = (
+        <VerifyOTP
+          email={otpEmail}
+          onLogin={handleLogin}
+          onNavigate={navigateTo}
+        />
+      )
     } else {
       authPage = (
         <Login
-          onLogin={handleLogin}
+          onOtpSent={handleOtpSent}
           onNavigate={navigateTo}
         />
       )
@@ -150,7 +169,7 @@ function App() {
         onLogout={handleLogout}
       />
 
-      <main className="main-content">
+      <main key={currentPage} className="main-content page-transition">
         {renderPage()}
       </main>
 

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { loginUser } from '../services/api'
 
-function Login({ onLogin, onNavigate }) {
+function Login({ onOtpSent, onNavigate }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -14,7 +14,7 @@ function Login({ onLogin, onNavigate }) {
 
     try {
       const data = await loginUser(email.trim(), password)
-      onLogin(data.user)
+      onOtpSent(data.email)
     } catch (err) {
       setError(err.message || 'Login failed. Please try again.')
     } finally {

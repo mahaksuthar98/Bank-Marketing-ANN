@@ -91,18 +91,36 @@ export async function resetPassword(token, newPassword) {
 export async function loginUser(email, password) {
   const response = await fetch(`${API_BASE_URL}/auth/login`, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email, password }),
   })
 
-  const data = await handleResponse(response, 'Login failed.')
+  return handleResponse(response, 'Login failed.')
+}
 
+export async function verifyLoginOTP(email, otp) {
+  const response = await fetch(`${API_BASE_URL}/auth/verify-otp`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, otp }),
+  })
+
+  const data = await handleResponse(response, 'OTP verification failed.')
   saveAccessToken(data.access_token)
-
   return data
 }
+
+
+export async function resendLoginOTP(email) {
+  const response = await fetch(`${API_BASE_URL}/auth/resend-otp`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email }),
+  })
+
+  return handleResponse(response, 'Unable to resend OTP.')
+}
+
 
 // Get logged-in user
 export async function getCurrentUser() {
